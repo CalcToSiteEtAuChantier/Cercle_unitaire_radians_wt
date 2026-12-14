@@ -24,15 +24,15 @@
 <div class="wrap">
   <h1>Unit circle: the varying angle ωt, in radians</h1>
   <p class="copy">© 2026 Arnaldo S. Attallah. All rights reserved. Reproduction prohibited without the author’s written permission.</p>
-  <p class="intro"><strong>When the angle varies, it is ωt; when it is stopped, it is ϕ.</strong> This page shows the varying angle ωt, in radians: drag the slider from 0 to 2π rad and watch the six functions change. Reminder: 2π rad = 360°, and 1 rad ≈ 57.3°. For the fixed angle ϕ, in degrees, open the <a href="https://arnaldo-attallah.github.io/Cercle_unitaire_degres_phi/en/">degrees version (ϕ)</a>.</p>
-  <svg id="fig" viewBox="0 30 970 545" role="img" aria-label="Unit circle"></svg>
+  <p class="intro"><strong>When the angle varies, it is ωt; when it is stopped, it is ϕ.</strong> This page shows the varying angle ωt, in radians: drag the slider from 0 to 2π rad and watch the six functions change. The sine wave, to the right of the circle, is drawn as the angle grows: its height is the value of sin ωt. The cosine wave, in green, has the same shape, shifted by a quarter of a cycle. Reminder: 2π rad = 360°, and 1 rad ≈ 57.3°. For the fixed angle ϕ, in degrees, open the <a href="https://arnaldo-attallah.github.io/Cercle_unitaire_degres_phi/en/">degrees version (ϕ)</a>.</p>
+  <svg id="fig" viewBox="0 30 1500 545" role="img" aria-label="Unit circle and sine wave"></svg>
   <div class="ctrl">
     <label for="deg">ωt</label>
     <input id="deg" type="range" min="0" max="360" step="1" value="30" aria-label="Angle ωt, from 0 to 360° (displayed in radians)">
     <output id="out">π/6 rad</output>
   </div>
   <div class="btns" id="btns"></div>
-  <footer>From Calculation to the Job Site — Course 1: Trigonometry at the Electrician’s Service. Arnaldo S. Attallah, P.Eng. (retired). © 2026 Arnaldo S. Attallah. All rights reserved.</footer>
+  <footer>From Calculation to the Job Site — Course 1: Trigonometry at the Electrician’s Service. Arnaldo S. Attallah, P.Eng. (retired), M.Sc. © 2026 Arnaldo S. Attallah. All rights reserved.</footer>
 </div>
 <script>
 (function () {
@@ -40,6 +40,7 @@
   var svg = document.getElementById('fig'), slider = document.getElementById('deg'), out = document.getElementById('out');
   var COL = { sin: '#7B5CD6', cos: '#1B9E8F', tan: '#E8613C', cot: '#8A8A8A', sec: '#2E6FD8', csc: '#F2C200' };
   var R = 175, ox = 345, oy = 302, L = 1.5, LX = 1.9, BIG = 40;
+  var WX = 740, WW = 420; /* sinusoïde : origine (ωt = 0) et largeur pour 2π */
   function X(u) { return ox + R * u; }
   function Y(v) { return oy - R * v; }
   function cl(v) { return Math.max(-L, Math.min(L, v)); }
@@ -65,6 +66,46 @@
     if (FR[deg] !== undefined) return full && deg !== 0 ? FR[deg] + ' = ' + v + ' rad' : FR[deg] + ' rad';
     return v + ' rad';
   }
+  function wave(deg, s) {
+    /* sinusoïde de sin ωt, tracée de 0 jusqu'à l'angle courant */
+    var x0 = WX, px = x0 + WW * deg / 360, py = Y(s), d = '', dd = '', a;
+    var ticks = [[90, 'π/2'], [180, 'π'], [270, '3π/2'], [360, '2π']];
+    el('line', { x1: x0, y1: Y(1), x2: x0 + WW, y2: Y(1), stroke: '#dddddd', 'stroke-width': 1 });
+    el('line', { x1: x0, y1: Y(-1), x2: x0 + WW, y2: Y(-1), stroke: '#dddddd', 'stroke-width': 1 });
+    ticks.forEach(function (t) {
+      var tx = x0 + WW * t[0] / 360;
+      el('line', { x1: tx, y1: Y(1), x2: tx, y2: Y(-1), stroke: '#eeeeee', 'stroke-width': 1 });
+      el('text', { x: tx, y: Y(-1) + 20, 'text-anchor': 'middle', 'font-size': 13, fill: '#666' }, null, t[1]);
+    });
+    el('line', { x1: x0, y1: oy, x2: x0 + WW + 14, y2: oy, stroke: '#777', 'stroke-width': 1 });
+    el('line', { x1: x0, y1: Y(1.15), x2: x0, y2: Y(-1.15), stroke: '#777', 'stroke-width': 1 });
+    el('text', { x: x0 - 8, y: Y(1) + 5, 'text-anchor': 'end', 'font-size': 12, fill: '#666', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke' }, null, '1');
+    el('text', { x: x0 - 8, y: Y(-1) + 5, 'text-anchor': 'end', 'font-size': 12, fill: '#666', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke' }, null, '−1');
+    el('text', { x: x0 - 8, y: oy + 5, 'text-anchor': 'end', 'font-size': 12, fill: '#666', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke' }, null, '0');
+    el('text', { x: x0 + WW + 12, y: oy - 8, 'text-anchor': 'end', 'font-size': 14, 'font-weight': 'bold', fill: '#1a1a1a' }, null, 'ωt (rad)');
+    el('text', { x: x0 + WW / 2, y: Y(1.15) - 26, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 'bold', fill: '#1a1a1a' }, null, 'Sine and cosine waves');
+    el('text', { x: x0 + WW / 2 - 14, y: Y(1.15) - 6, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 'bold', fill: COL.sin }, null, 'y = sin ωt');
+    el('text', { x: x0 + WW / 2 + 14, y: Y(1.15) - 6, 'text-anchor': 'start', 'font-size': 15, 'font-weight': 'bold', fill: COL.cos }, null, 'y = cos ωt');
+    for (a = 0; a <= 360; a += 2) { dd += (a ? 'L' : 'M') + (x0 + WW * a / 360).toFixed(1) + ' ' + Y(Math.sin(a * Math.PI / 180)).toFixed(1); }
+    el('path', { d: dd, fill: 'none', stroke: '#cfc6ee', 'stroke-width': 2, 'stroke-dasharray': '4 4' });
+    for (a = 0; a < deg; a += 1) { d += (a ? 'L' : 'M') + (x0 + WW * a / 360).toFixed(1) + ' ' + Y(Math.sin(a * Math.PI / 180)).toFixed(1); }
+    d += (deg ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1);
+    el('path', { d: d, fill: 'none', stroke: COL.sin, 'stroke-width': 4 });
+
+    /* cosinusoïde : même axe, tracée de 0 jusqu'à l'angle courant */
+    var ddc = '', dc = '';
+    for (a = 0; a <= 360; a += 2) { ddc += (a ? 'L' : 'M') + (x0 + WW * a / 360).toFixed(1) + ' ' + Y(Math.cos(a * Math.PI / 180)).toFixed(1); }
+    el('path', { d: ddc, fill: 'none', stroke: '#b4e0da', 'stroke-width': 2, 'stroke-dasharray': '4 4' });
+    for (a = 0; a < deg; a += 1) { dc += (a ? 'L' : 'M') + (x0 + WW * a / 360).toFixed(1) + ' ' + Y(Math.cos(a * Math.PI / 180)).toFixed(1); }
+    dc += (deg ? 'L' : 'M') + px.toFixed(1) + ' ' + Y(Math.cos(deg * Math.PI / 180)).toFixed(1);
+    el('path', { d: dc, fill: 'none', stroke: COL.cos, 'stroke-width': 4 });
+    el('line', { x1: px, y1: oy, x2: px, y2: Y(Math.cos(deg * Math.PI / 180)), stroke: COL.cos, 'stroke-width': 1.5, 'stroke-dasharray': '3 3' });
+    el('circle', { cx: px, cy: Y(Math.cos(deg * Math.PI / 180)), r: 5, fill: COL.cos });
+    /* projection : du point P du cercle vers la sinusoïde */
+    el('line', { x1: X(Math.cos(deg * Math.PI / 180)), y1: py, x2: px, y2: py, stroke: '#1a1a1a', 'stroke-width': 1.2, 'stroke-dasharray': '3 4' });
+    el('line', { x1: px, y1: oy, x2: px, y2: py, stroke: COL.sin, 'stroke-width': 1.5, 'stroke-dasharray': '3 3' });
+    el('circle', { cx: px, cy: py, r: 5, fill: COL.sin });
+  }
   function draw(deg) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     el('text', { x: 8, y: 569, 'text-anchor': 'start', 'font-size': 13, fill: '#1a1a1a' }, svg, '© 2026 Arnaldo S. Attallah. All rights reserved.');
@@ -72,7 +113,8 @@
     var c0 = Math.abs(c) < 1e-9, s0 = Math.abs(s) < 1e-9;
     var tn = c0 ? null : s / c, ct = s0 ? null : c / s, sc = c0 ? null : 1 / c, cs = s0 ? null : 1 / s;
     var far = tn === null ? null : (Math.abs(tn) > BIG ? [BIG / Math.abs(tn), BIG * Math.sign(tn)] : [1, tn]);
-    var tp = ct === null ? null : (Math.abs(ct) > BIG ? [BIG * Math.sign(ct), BIG / Math.abs(ct)] : [ct, 1]);
+    var tp = ct === null ? null : (Math.abs(ct) > BIG ?
+      [BIG * Math.sign(ct), BIG / Math.abs(ct)] : [ct, 1]);
     var defs = el('defs', {}); var cp = el('clipPath', { id: 'clip' }, defs);
     el('rect', { x: X(-LX), y: Y(L), width: 2 * LX * R, height: 2 * L * R }, cp);
     var g = el('g', { 'clip-path': 'url(#clip)' });
@@ -102,8 +144,9 @@
     el('text', { x: ox + 54 * Math.cos(t / 2), y: oy - 54 * Math.sin(t / 2) + 5, 'text-anchor': 'middle', 'font-size': 16, fill: '#1a1a1a' }, g, 'ωt');
     el('text', { x: X(1) + 4, y: oy + 16, 'font-size': 11, fill: '#666' }, g, '(1, 0)');
     el('text', { x: ox + 4, y: Y(1) - 6, 'font-size': 11, fill: '#666' }, g, '(0, 1)');
+    wave(deg, s);
     var rows = [['sin ωt', 'sin', s], ['cos ωt', 'cos', c], ['tan ωt = sin / cos', 'tan', tn], ['cot ωt = cos / sin', 'cot', ct], ['sec ωt = 1 / cos', 'sec', sc], ['csc ωt = 1 / sin', 'csc', cs]];
-    var T = oy - 221, PX = 712;
+    var T = oy - 221, PX = 1215;
     el('text', { x: PX, y: T, 'font-size': 17, 'font-weight': 'bold', fill: '#1a1a1a' }, null, 'Values at ωt = ' + radTxt(deg, true));
     el('text', { x: PX, y: T + 28, 'font-size': 16, fill: '#1a1a1a' }, null, 'OP = 1 (always)');
     rows.forEach(function (r, i) {
